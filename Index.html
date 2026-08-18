@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>สื่อการเรียนรู้ประวัติศาสตร์รัตนโกสินทร์</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    body { background-color: #f8f9fa; font-family: 'Sarabun', sans-serif; }
+    .hero-header { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; padding: 2rem 1rem; border-radius: 0 0 15px 15px; }
+    
+    .timeline-card { border-left: 6px solid #0d6efd; transition: all 0.2s; }
+    .timeline-card:hover { transform: translateY(-3px); }
+    
+    .timeline-card.passed { border-left: 8px solid #198754 !important; background-color: #f0fdf4 !important; }
+    
+    .badge-year { background-color: #d97706; color: white; font-size: 0.95rem; }
+    .quiz-option { cursor: pointer; border: 1px solid #dee2e6; border-radius: 8px; padding: 12px; margin-bottom: 8px; transition: all 0.2s; background-color: #fff; }
+    .quiz-option:hover { background-color: #e9ecef; }
+    .quiz-option.selected { background-color: #d1e7dd; border-color: #0f5132; font-weight: bold; }
+    .video-container { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 10px; background: #000; }
+    .video-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+    .progress { height: 22px; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+
+  <div class="hero-header text-center mb-4 shadow">
+    <h2><i class="fa-solid fa-landmark me-2"></i>สื่อการเรียนรู้อีเลิร์นนิง ประวัติศาสตร์สมัยรัตนโกสินทร์</h2>
+    <p class="mb-0">สำหรับนักเรียนระดับชั้น ปวช. 1 (ต้องทำแบบทดสอบให้ได้คะแนนเต็ม 100% ทุกบทเรียน)</p>
+  </div>
+
+  <div class="container" style="max-width: 900px;">
+    
+    <!-- หน้าลงชื่อเข้าใช้ -->
+    <div id="loginSection" class="card shadow-sm p-4 mb-4">
+      <h4 class="card-title text-primary mb-3"><i class="fa-solid fa-user-pen me-2"></i>ลงชื่อเข้าสู่ระบบเรียนรู้</h4>
+      <form id="loginForm">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">ชื่อ - นามสกุล</label>
+            <input type="text" id="fullName" class="form-control" placeholder="นายสมชาย ใจดี" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">รหัสนักเรียน</label>
+            <input type="text" id="studentId" class="form-control" placeholder="663000001" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">ห้องเรียน (เช่น AU1/1)</label>
+            <input type="text" id="className" class="form-control" placeholder="ปวช.1/1" required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary w-100 mt-4"><i class="fa-solid fa-right-to-bracket me-2"></i>เข้าสู่บทเรียน</button>
+      </form>
+    </div>
+
+    <!-- หน้าทามไลน์บทเรียน + แถบแสดงความคืบหน้ารวม -->
+    <div id="timelineSection" class="d-none">
+      <div class="card p-3 mb-3 bg-white shadow-sm">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+          <div><i class="fa-solid fa-user-circle me-1 text-secondary"></i> ผู้ใช้งาน: <strong id="userDisplay"></strong></div>
+          <button class="btn btn-outline-danger btn-sm" onclick="logout()"><i class="fa-solid fa-right-from-bracket me-1"></i>ออกจากระบบ</button>
+        </div>
+        <hr class="my-2">
+        <div>
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="fw-bold text-secondary"><i class="fa-solid fa-chart-line me-1 text-success"></i>ความคืบหน้าการเรียนรวมทั้งหลักสูตร:</span>
+            <span class="fw-bold text-success" id="overallProgressText">0% (0/8 บทเรียน)</span>
+          </div>
+          <div class="progress shadow-sm">
+            <div id="overallProgressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-success" role="progressbar" style="width: 0%;">0%</div>
+          </div>
+        </div>
+      </div>
+
+      <h4 class="mb-3 text-secondary"><i class="fa-solid fa-timeline me-2"></i>เส้นทางเวลาเหตุการณ์สำคัญ (Timeline)</h4>
+      <div id="timelineList"></div>
+    </div>
+
+    <!-- หน้าเนื้อหาและแบบทดสอบ -->
+    <div id="eventDetailSection" class="d-none">
+      <button class="btn btn-secondary mb-3" onclick="showTimeline()"><i class="fa-solid fa-arrow-left me-1"></i>กลับหน้าทามไลน์</button>
+      
+      <div class="card shadow-sm p-4 mb-4">
+        <span class="badge badge-year mb-2 align-self-start" id="eventYear"></span>
+        <h3 id="eventTitle" class="text-primary mb-3"></h3>
+        
+        <h5 class="text-danger mb-2"><i class="fa-solid fa-circle-play me-2"></i>วิดีโอประกอบการเรียนรู้</h5>
+        <div class="video-container mb-2 shadow-sm" id="videoBox"></div>
+        <div class="mb-4 text-end" id="youtubeLinkBox"></div>
+
+        <h5 class="text-secondary mb-2"><i class="fa-solid fa-book-open me-2"></i>สรุปเนื้อหาการเรียนรู้</h5>
+        <p id="eventSummary" class="lh-lg text-dark bg-light p-3 rounded border"></p>
+      </div>
+
+      <div class="card shadow-sm p-4 mb-4">
+        <h4 class="text-success mb-2"><i class="fa-solid fa-pen-to-square me-2"></i>แบบทดสอบท้ายบทเรียน (5 ข้อ)</h4>
+        <p class="text-danger fw-bold small mb-3">* เกณฑ์การผ่าน: ต้องตอบถูกครบ 5/5 ข้อ (100%) หากไม่ถูกทุกข้อระบบจะให้ทำใหม่จนกว่าจะผ่าน</p>
+        <form id="quizForm">
+          <div id="quizContainer"></div>
+          <button type="button" class="btn btn-success btn-lg w-100 mt-3" onclick="submitQuiz()"><i class="fa-solid fa-paper-plane me-2"></i>ส่งแบบทดสอบ</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal สอบผ่านบทเรียน & แสดงความก้าวหน้ารวม -->
+    <div class="modal fade" id="passModal" data-bs-backdrop="static" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header bg-success text-white">
+            <h5 class="modal-title"><i class="fa-solid fa-circle-check me-2"></i>ยินดีด้วย! คุณผ่านบทเรียนนี้ 100%</h5>
+          </div>
+          <div class="modal-body text-center py-4">
+            <i class="fa-solid fa-trophy text-warning display-1 mb-3"></i>
+            <h1 class="display-4 text-success fw-bold" id="passScore">5/5</h1>
+            <p class="fs-5 fw-bold text-success mb-2">คุณทำแบบทดสอบผ่านเกณฑ์เรียบร้อย!</p>
+            
+            <div class="bg-light p-3 rounded border my-3">
+              <h6 class="text-secondary mb-1"><i class="fa-solid fa-graduation-cap me-1"></i>ความคืบหน้าการเรียนรวมทั้งหลักสูตร</h6>
+              <h2 class="text-primary fw-bold mb-0" id="modalProgressText">0%</h2>
+              <small class="text-muted" id="modalPassedCount">ผ่านแล้ว 0/8 บทเรียน</small>
+            </div>
+
+            <small class="text-muted" id="courseCompletionNotice">ระบบได้บันทึกผลการเรียนรู้อัปเดตลงตารางชีตเรียบร้อยแล้ว</small>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-success w-100 fs-5" data-bs-dismiss="modal" onclick="showTimeline()">ตกลง (กลับสู่หน้าทามไลน์)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal สอบไม่ผ่าน -->
+    <div class="modal fade" id="failModal" data-bs-backdrop="static" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header bg-danger text-white">
+            <h5 class="modal-title"><i class="fa-solid fa-circle-xmark me-2"></i>ยังไม่ผ่านเกณฑ์ 100%</h5>
+          </div>
+          <div class="modal-body text-center py-4">
+            <i class="fa-solid fa-rotate-right text-danger display-2 mb-3"></i>
+            <h2 class="text-danger fw-bold" id="failScore">0/5</h2>
+            <p class="fs-5 text-dark mb-1">คุณตอบถูกยังไม่ครบทุกข้อ</p>
+            <p class="text-danger fw-bold">เกณฑ์การผ่านคือต้องได้คะแนนเต็ม 5/5 ข้อเท่านั้น</p>
+            <p class="text-muted small mb-0">กรุณาทบทวนเนื้อหาบทเรียนและคลิปวิดีโอ แล้วลองทำใหม่อีกครั้งนะคะ</p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-danger w-100 fs-5" data-bs-dismiss="modal" onclick="resetQuiz()"><i class="fa-solid fa-redo me-2"></i>กลับไปทำแบบทดสอบอีกครั้ง</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    let currentStudent = {};
+    let courseData = [];
+    let selectedEvent = null;
+    let preparedQuestions = [];
+    let studentAnswers = {};
+    let completedEvents = [];
+
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      currentStudent = {
+        fullName: document.getElementById('fullName').value.trim(),
+        studentId: document.getElementById('studentId').value.trim(),
+        className: document.getElementById('className').value.trim()
+      };
+
+      document.getElementById('userDisplay').innerText = `${currentStudent.fullName} (${currentStudent.studentId}) - ${currentStudent.className}`;
+      document.getElementById('loginSection').classList.add('d-none');
+      document.getElementById('timelineSection').classList.remove('d-none');
+      
+      // ดึงข้อมูลความก้าวหน้าเดิมจาก Google Sheets
+      fetchStudentProgress();
+      loadCourseData();
+    });
+
+    function logout() {
+      currentStudent = {};
+      completedEvents = [];
+      studentAnswers = {};
+      document.getElementById('loginForm').reset();
+      document.getElementById('loginSection').classList.remove('d-none');
+      document.getElementById('timelineSection').classList.add('d-none');
+      document.getElementById('eventDetailSection').classList.add('d-none');
+    }
+
+    function fetchStudentProgress() {
+      google.script.run
+        .withSuccessHandler(function(passedList) {
+          if (Array.isArray(passedList)) {
+            completedEvents = passedList;
+            updateProgressBar();
+            renderTimeline();
+          }
+        })
+        .getStudentProgress(currentStudent.studentId);
+    }
+
+    function updateProgressBar() {
+      const totalEvents = courseData.length || 8;
+      const passedCount = completedEvents.length;
+      const percent = ((passedCount / totalEvents) * 100).toFixed(1);
+
+      document.getElementById('overallProgressText').innerText = `${percent}% (${passedCount}/${totalEvents} บทเรียน)`;
+      const pBar = document.getElementById('overallProgressBar');
+      pBar.style.width = `${percent}%`;
+      pBar.innerText = `${percent}%`;
+      
+      if (passedCount === totalEvents) {
+        pBar.classList.remove('bg-success');
+        pBar.classList.add('bg-warning', 'text-dark', 'fw-bold');
+        pBar.innerText = `สำเร็จหลักสูตรแล้ว 100% 🎉`;
+      }
+    }
+
+    function loadCourseData() {
+      document.getElementById('timelineList').innerHTML = '<div class="text-center py-5"><div class="spinner-border text-primary"></div><p class="mt-2">กำลังโหลดข้อมูลทามไลน์...</p></div>';
+      
+      google.script.run
+        .withSuccessHandler(function(jsonString) {
+          try {
+            courseData = JSON.parse(jsonString);
+            updateProgressBar();
+            renderTimeline();
+          } catch(e) {
+            alert('เกิดข้อผิดพลาดในการโหลดข้อมูล: ' + e.message);
+          }
+        })
+        .withFailureHandler(function(err) {
+          alert('ไม่สามารถโหลดข้อมูลได้: ' + err.message);
+        })
+        .getCourseDataJSON();
+    }
+
+    function renderTimeline() {
+      if (!courseData || courseData.length === 0) return;
+      let html = '';
+      courseData.forEach((item) => {
+        const isPassed = completedEvents.includes(item.id);
+        
+        html += `
+          <div class="card timeline-card ${isPassed ? 'passed' : ''} shadow-sm p-3 mb-3">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+              <div>
+                <span class="badge badge-year mb-1">พ.ศ. ${item.year}</span>
+                ${isPassed ? '<span class="badge bg-success ms-2"><i class="fa-solid fa-circle-check me-1"></i>ผ่านแล้ว (100%)</span>' : ''}
+                <h5 class="mb-1 ${isPassed ? 'text-success' : 'text-primary'}">${item.title}</h5>
+                <small class="text-muted"><i class="fa-solid fa-video me-1 text-danger"></i>มีวิดีโอประกอบ | <i class="fa-solid fa-list-check me-1"></i>แบบทดสอบ ${item.questions ? item.questions.length : 0} ข้อ</small>
+              </div>
+              <button class="btn ${isPassed ? 'btn-success' : 'btn-outline-primary'}" onclick="openEvent('${item.id}')">
+                <i class="fa-solid ${isPassed ? 'fa-arrow-rotate-right' : 'fa-book-reader'} me-1"></i>${isPassed ? 'ทบทวนอีกครั้ง' : 'เข้าเรียนรู้'}
+              </button>
+            </div>
+          </div>
+        `;
+      });
+      document.getElementById('timelineList').innerHTML = html;
+    }
+
+    function openEvent(eventId) {
+      selectedEvent = courseData.find(e => e.id === eventId);
+      studentAnswers = {};
+      
+      document.getElementById('eventYear').innerText = `พ.ศ. ${selectedEvent.year}`;
+      document.getElementById('eventTitle').innerText = selectedEvent.title;
+      document.getElementById('eventSummary').innerText = selectedEvent.summary;
+      
+      if (selectedEvent.youtubeId) {
+        document.getElementById('videoBox').innerHTML = `<iframe src="https://www.youtube.com/embed/${selectedEvent.youtubeId}?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+        document.getElementById('youtubeLinkBox').innerHTML = `<a href="https://www.youtube.com/watch?v=${selectedEvent.youtubeId}" target="_blank" class="btn btn-sm btn-outline-danger"><i class="fa-brands fa-youtube me-1"></i>หากวิดีโอไม่เล่น คลิกดูบน YouTube ที่นี่</a>`;
+      } else {
+        document.getElementById('videoBox').innerHTML = '<div class="p-4 text-center text-white">ไม่มีวิดีโอสำหรับบทเรียนนี้</div>';
+        document.getElementById('youtubeLinkBox').innerHTML = '';
+      }
+
+      prepareQuestionsWithShuffle();
+      renderQuizQuestions();
+
+      document.getElementById('timelineSection').classList.add('d-none');
+      document.getElementById('eventDetailSection').classList.remove('d-none');
+      window.scrollTo(0,0);
+    }
+
+    function prepareQuestionsWithShuffle() {
+      const keys = ['A', 'B', 'C', 'D'];
+      preparedQuestions = selectedEvent.questions.map(q => {
+        const originalOptions = [...q.options];
+        const correctAnswerText = originalOptions[0];
+        
+        const shuffledOptions = [...originalOptions].sort(() => Math.random() - 0.5);
+        const correctIndex = shuffledOptions.indexOf(correctAnswerText);
+        
+        return {
+          question: q.question,
+          options: shuffledOptions,
+          correctAnswerKey: keys[correctIndex]
+        };
+      });
+    }
+
+    function renderQuizQuestions() {
+      let quizHtml = '';
+      preparedQuestions.forEach((q, idx) => {
+        quizHtml += `
+          <div class="mb-4 p-3 bg-light rounded border">
+            <h6>ข้อที่ ${idx + 1}. ${q.question}</h6>
+            <div class="mt-2">
+              ${q.options.map((opt, oIdx) => {
+                const choiceKey = ['A', 'B', 'C', 'D'][oIdx];
+                return `
+                  <div class="quiz-option" id="opt_${idx}_${choiceKey}" onclick="selectAnswer(${idx}, '${choiceKey}')">
+                    <strong>${choiceKey}.</strong> ${opt}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      });
+      document.getElementById('quizContainer').innerHTML = quizHtml;
+    }
+
+    function selectAnswer(qIdx, choiceKey) {
+      studentAnswers[qIdx] = choiceKey;
+      ['A', 'B', 'C', 'D'].forEach(key => {
+        const el = document.getElementById(`opt_${qIdx}_${key}`);
+        if (el) el.classList.remove('selected');
+      });
+      document.getElementById(`opt_${qIdx}_${choiceKey}`).classList.add('selected');
+    }
+
+    function resetQuiz() {
+      studentAnswers = {};
+      prepareQuestionsWithShuffle();
+      renderQuizQuestions();
+      window.scrollTo({ top: document.getElementById('quizForm').offsetTop - 100, behavior: 'smooth' });
+    }
+
+    function submitQuiz() {
+      if (Object.keys(studentAnswers).length < preparedQuestions.length) {
+        alert('กรุณาตอบคำถามให้ครบทั้ง 5 ข้อก่อนส่งแบบทดสอบค่ะ');
+        return;
+      }
+      
+      let score = 0;
+      preparedQuestions.forEach((q, idx) => {
+        if (studentAnswers[idx] === q.correctAnswerKey) score++;
+      });
+      
+      const total = preparedQuestions.length;
+      
+      if (score < total) {
+        document.getElementById('failScore').innerText = `${score} / ${total}`;
+        new bootstrap.Modal(document.getElementById('failModal')).show();
+        return;
+      }
+
+      const payload = {
+        ...currentStudent,
+        eventId: selectedEvent.id,
+        eventTitle: selectedEvent.title,
+        score: score,
+        total: total
+      };
+
+      if (!completedEvents.includes(selectedEvent.id)) {
+        completedEvents.push(selectedEvent.id);
+      }
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          document.getElementById('passScore').innerText = `${res.score} / ${res.total}`;
+          document.getElementById('modalProgressText').innerText = `${res.progressPercent}%`;
+          document.getElementById('modalPassedCount').innerText = `ผ่านแล้ว ${res.passedCount}/${res.totalEvents} บทเรียน`;
+          
+          if (res.isCourseCompleted) {
+            document.getElementById('courseCompletionNotice').innerHTML = `<strong class="text-success">🎉 ยินดีด้วย! คุณเรียนครบ 100% สำเร็จหลักสูตรแล้ว</strong>`;
+          }
+
+          updateProgressBar();
+          new bootstrap.Modal(document.getElementById('passModal')).show();
+        })
+        .withFailureHandler(function(err) {
+          alert('บันทึกคะแนนไม่สำเร็จ: ' + err.message);
+        })
+        .saveStudentResult(payload);
+    }
+
+    function showTimeline() {
+      document.getElementById('videoBox').innerHTML = '';
+      document.getElementById('eventDetailSection').classList.add('d-none');
+      document.getElementById('timelineSection').classList.remove('d-none');
+      renderTimeline();
+    }
+  </script>
+</body>
+</html>
